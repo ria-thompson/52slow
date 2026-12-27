@@ -11,7 +11,7 @@
       const tiles=new Map();
       weeks.forEach(n=>{const b=document.createElement('button');b.className='tile '+(n<=current?' past':'');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Week '+n);b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
       function arrange(){
-        const w=board.clientWidth,g=5, colsGrid=w<580?7:13, gridWidth=w<580?w:w*.60, s=Math.min(82,Math.floor((gridWidth-(colsGrid-1)*g)/colsGrid)), pitch=s+g, pos=[], names=[];let height=0;
+        const w=board.clientWidth,g=5, colsGrid=w<580?4:13, gridWidth=w<580?w:w*.60, s=Math.min(82,Math.floor((gridWidth-(colsGrid-1)*g)/colsGrid)), pitch=s+g, pos=[], names=[];let height=0;
         const at=(x,y,size=s)=>pos.push({x,y,size});
         const label=(text,x,y)=>names.push({text,x,y});
         if(mode==='grid'){const x=(w-(colsGrid*pitch-g))/2;for(let i=0;i<52;i++)at(x+i%colsGrid*pitch,Math.floor(i/colsGrid)*pitch);height=Math.ceil(52/colsGrid)*pitch-g}
