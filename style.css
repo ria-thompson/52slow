@@ -73,20 +73,17 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
   z-index: 100;
 }
 
-#site {
-  padding-bottom: 64px;
-}
 @media (max-width: 650px) {
   #site .shell {
-    padding-top: 40px;
+    padding-top: 32px;
   }
 
   #site .shell nav {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
   }
 
   #site .logo img {
-    width: 96px;
+    width: 90px;
     height: auto;
   }
 }
