@@ -1,0 +1,79 @@
+(()=>{
+      const root=document.getElementById('site'), board=root.querySelector('.board'), labels=root.querySelector('.labels'), shell=root.querySelector('.shell'), detail=root.querySelector('.detail'), read=root.querySelector('.read');
+      const months='january february march april may june july august september october november december'.split(' '), counts=[4,4,5,4,5,4,4,5,4,4,5,4], weeks=Array.from({length:52},(_,i)=>i+1);
+      const date=new Date(), year=2027, start=new Date(year,0,4);
+      const utc=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));utc.setUTCDate(utc.getUTCDate()+4-(utc.getUTCDay()||7));const wk=Math.ceil((((utc-new Date(Date.UTC(utc.getUTCFullYear(),0,1)))/86400000)+1)/7);
+      const days=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(year,0,4))/86400000);
+      const current=days<0?0:Math.min(52,Math.floor(days/7)+1);
+      const stamp=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toLowerCase();
+      const track=root.querySelector('.track');for(let j=0;j<2;j++){const row=document.createElement('div');for(let i=0;i<6;i++){for(const s of ['week '+wk,stamp]){const t=document.createElement('span');t.textContent=s;row.append(t)}}track.append(row)}
+      let mode='grid', ordering='ordered', order=weeks.slice(), running=new Map(), initialized=false, generation=0;
+      const tiles=new Map();
+      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile '+(n<=current?' past':'');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Week '+n);b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
+      function arrange(){
+        const w=board.clientWidth,g=5, colsGrid=w<580?7:13, gridWidth=w<580?w:w*.60, s=Math.min(82,Math.floor((gridWidth-(colsGrid-1)*g)/colsGrid)), pitch=s+g, pos=[], names=[];let height=0;
+        const at=(x,y,size=s)=>pos.push({x,y,size});
+        const label=(text,x,y)=>names.push({text,x,y});
+        if(mode==='grid'){const x=(w-(colsGrid*pitch-g))/2;for(let i=0;i<52;i++)at(x+i%colsGrid*pitch,Math.floor(i/colsGrid)*pitch);height=Math.ceil(52/colsGrid)*pitch-g}
+        if(mode==='month'){
+          const ms=Math.min(s,Math.floor((w-90-4*g)/5)), p=ms+g, x=(w-(80+5*p-g))/2;
+          counts.forEach((c,m)=>{label(months[m],x,m*p+(ms-14)/2);for(let j=0;j<c;j++)at(x+80+j*p,m*p,ms)});height=12*p-g
+        }
+        if(mode==='season'){
+          const cols=w>=550?4:2, gap=cols===4?24:18, ss=Math.min(s,Math.floor((w-(cols-1)*gap-cols*3*g)/(cols*4))), p=ss+g, group=4*p-g, x=(w-(cols*group+(cols-1)*gap))/2;
+          const groups=[[1,2,3,4,5,6,7,8,49,50,51,52],weeks.slice(8,22),weeks.slice(22,35),weeks.slice(35,48)];
+          const seasonSlots=new Map();groups.forEach((items,i)=>{const gx=x+(i%cols)*(group+gap), gy=Math.floor(i/cols)*(4*p+40);label(['winter','spring','summer','fall'][i],gx,gy);items.forEach((n,j)=>seasonSlots.set(n,{x:gx+j%4*p,y:gy+21+Math.floor(j/4)*p,size:ss}))});
+          weeks.forEach(n=>pos.push(seasonSlots.get(n)));height=Math.ceil(4/cols)*(4*p+40)-14
+        }
+        if(mode==='timeline'){
+          const tg=3, ts=Math.min(22,(w-51*tg)/52), p=ts+tg; if(ts<9){let n=0;const cols=26, sz=(w-25*tg)/26, pp=sz+tg;counts.forEach((c,m)=>{label(months[m].slice(0,3),(n%cols)*pp,Math.floor(n/cols)*54);for(let j=0;j<c;j++,n++)at(n%cols*pp,17+Math.floor(n/cols)*54,sz)});height=110}else{const x=(w-(52*p-tg))/2;let n=0;counts.forEach((c,m)=>{label(months[m].slice(0,3),x+n*p,0);for(let j=0;j<c;j++,n++)at(x+n*p,18,ts)});height=18+ts}
+        }
+        return {pos,names,height:Math.max(height,220)};
+      }
+      function draw(animate=true){
+        if(shell.hidden)return;
+        const id=++generation, layout=arrange(), oldHeight=board.offsetHeight, bounds=board.getBoundingClientRect();
+        const old=new Map();tiles.forEach((b,n)=>{const r=b.getBoundingClientRect();old.set(n,{x:r.left-bounds.left,y:r.top-bounds.top});});running.forEach(a=>a.cancel());running.clear();
+        const motion=animate&&initialized&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+        board.style.height=(motion?Math.max(oldHeight,layout.height):layout.height)+'px';
+        labels.replaceChildren();layout.names.forEach(l=>{const e=document.createElement('div');e.className='group-label';e.textContent=l.text;e.style.left=l.x+'px';e.style.top=l.y+'px';labels.append(e)});if(motion)labels.animate([{opacity:0},{opacity:1}],{duration:210,fill:'none',easing:'ease-out'});
+        order.forEach((n,i)=>{const b=tiles.get(n),p=layout.pos[i],o=old.get(n);if(!p)return;
+          b.style.width=b.style.height=p.size+'px';b.classList.toggle('tiny',mode==='timeline');b.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
+          if(motion&&Math.hypot(p.x-o.x,p.y-o.y)>1){
+            const distance=Math.hypot(p.x-o.x,p.y-o.y), delay=(i%13)*9+Math.floor(i/13)*12, duration=680+Math.min(160,distance*.24);
+            const dx=p.x-o.x,dy=p.y-o.y, bend=Math.min(15,distance*.055)*(n%2?1:-1), len=distance||1;
+            const mx=o.x+dx*.5-dy/len*bend,my=o.y+dy*.5+dx/len*bend;
+            const a=b.animate([{transform:'translate3d('+o.x+'px,'+o.y+'px,0)',offset:0},{transform:'translate3d('+mx+'px,'+my+'px,0)',offset:.5},{transform:b.style.transform,offset:1}],{duration,delay,easing:'cubic-bezier(.23,.05,.18,1)',fill:'both'});
+            running.set(n,a);a.onfinish=()=>{a.cancel();if(running.get(n)===a)running.delete(n)};
+          }
+        });
+        if(motion)setTimeout(()=>{if(id===generation)board.style.height=layout.height+'px'},1050);
+        initialized=true;
+        root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
+        root.querySelectorAll('[data-order]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.order===ordering)));
+      }
+      root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.view){mode=b.dataset.view;draw()}});
+      root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ordering=b.dataset.order;order=weeks.slice();if(ordering==='shuffle'){for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}draw()});
+      function showGrid(){if(document.body.dataset.page==='week'){location.href='index.html';return}detail.hidden=true;read.hidden=true;shell.hidden=false;draw(false)}
+      function showDetail(n){shell.hidden=true;read.hidden=true;detail.hidden=false;const from=new Date(start);from.setDate(from.getDate()+(n-1)*7);const to=new Date(from);to.setDate(to.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});detail.innerHTML='<div><div class="main-img"></div><div class="small-imgs"><div></div><div></div></div></div><div><p>Week '+n+'<br><em>[Project title]</em><br>'+f(from)+' – '+f(to)+', 2027</p><p>This week’s project will live here.</p><p>Made with<br><em>[Materials, tools or place]</em></p>where this sits in the year<div class="mini"></div><nav><button class="prev ">← week '+Math.max(1,n-1)+'</button><button class="all ">all weeks</button><button class="next ">week '+Math.min(52,n+1)+' →</button></nav></div>';const mini=detail.querySelector('.mini');weeks.forEach(k=>{const b=document.createElement('button');b.className=''+(k===n?' active':'');b.setAttribute('aria-label','Week '+k);if(k<=current)b.classList.add('past');b.onclick=()=>location.href='week.html?week='+k;mini.append(b)});detail.querySelector('.prev').onclick=()=>{if(n>1)location.href='week.html?week='+(n-1)};detail.querySelector('.next').onclick=()=>{if(n<52)location.href='week.html?week='+(n+1)};detail.querySelector('.all').onclick=showGrid;detail.querySelector('.prev').disabled=n===1;detail.querySelector('.next').disabled=n===52;document.title='52slow — week '+n;applyProject(n)}
+      root.querySelector('.logo').onclick=showGrid;root.querySelector('.about').onclick=()=>{shell.hidden=true;detail.hidden=true;read.hidden=false};root.querySelector('.back').onclick=showGrid;
+      // Add one entry to projects.json for each finished project.
+      let projects={};
+      function applyProject(n){
+        const p=projects[String(n)];if(!p||detail.hidden)return;
+        const info=detail.querySelectorAll('p');
+        if(p.title){info[0].querySelector('em').textContent=p.title}
+        if(p.description){info[1].textContent=p.description}
+        if(p.madeWith){info[2].querySelector('em').textContent=p.madeWith}
+        const images=[p.image,...(p.details||[])];
+        const elements=[detail.querySelector('.main-img'),...detail.querySelectorAll('.small-imgs div')];
+        elements.forEach((el,i)=>{if(images[i]){const img=document.createElement('img');img.src=images[i];img.alt=i===0?(p.title||'Project image'):'Project detail '+i;el.replaceChildren(img)}});
+      }
+      const selectedWeek=Math.max(1,Math.min(52,parseInt(new URLSearchParams(location.search).get('week'),10)||1));
+      if(document.body.dataset.page==='week')showDetail(selectedWeek);else draw(false);
+      fetch('projects.json').then(r=>{if(!r.ok)throw Error('Projects not available');return r.json()}).then(data=>{
+        projects=data;tiles.forEach((tile,n)=>{const project=projects[String(n)];if(project?.image){tile.style.backgroundImage='url('+JSON.stringify(project.image)+')';tile.classList.add('has-image')}});
+        if(document.body.dataset.page==='week')applyProject(selectedWeek);
+      }).catch(()=>{ /* Empty archive still works when opened directly. */ });
+      let width=board.clientWidth;new ResizeObserver(()=>{if(!shell.hidden&&board.clientWidth!==width){width=board.clientWidth;draw(false)}}).observe(board);
+    })();

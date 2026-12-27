@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165 40" role="img" aria-label="52slow">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b1b3b3"/>
+      <stop offset=".43" stop-color="#d0d2d2"/>
+      <stop offset="1" stop-color="#a6a8a8"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(1 1) scale(1.18 .87)" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="34" letter-spacing="-2">
+    <text x="0" y="30" fill="url(#steel)">52slow</text>
+  </g>
+</svg>
