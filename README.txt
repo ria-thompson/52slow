@@ -1,4 +1,4 @@
-52slow — version 4
+52slow
 
 1. Unzip this folder.
 2. Open the unzipped 52slow-v4 folder in VS Code.
