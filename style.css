@@ -32,8 +32,6 @@
     #site .mini button.active{outline:1px solid #222;outline-offset:-1px}
     #site .detail nav{justify-content:space-between;gap:6px;margin:0}
     #site .detail p{margin:0 0 16px}
-    #site .read{padding:70px 28px;min-height:480px;font-size:15px;line-height:1.6;max-width:490px;margin:auto}
-    #site .read[hidden]{display:none}
     @media(max-width:480px){#site header{padding:0 16px}#site .shell{padding:90px 10px 42px}#site nav{gap:10px;font-size:11px}#site .tile{font-size:9px;padding:3px}#site .detail{grid-template-columns:1fr;padding:20px 16px}}
     @media(prefers-reduced-motion:reduce){#site .track{animation:none}}
   
@@ -56,7 +54,6 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 #site .tile.has-image{background-size:cover;background-position:center;color:white;text-shadow:0 1px 3px #000}
 #site .mini button.past{background:var(--blue)}
 #site .detail nav button:disabled{opacity:.3;cursor:default}
-#site .read{flex:1}
 @media(max-width:650px){
   #site header{height:70px;padding:0 20px;font-size:13px}
   #site .shell{padding:clamp(70px,17vh,130px) 16px 55px}
@@ -91,4 +88,133 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
     font-size: 11px;
     padding: 5px;
   }
+}
+
+
+/* Current week and the integrated read-me drawer. */
+#site {
+  --drawer-width: clamp(220px, 30%, 320px);
+  --ticker-height: 64px;
+  padding-bottom: calc(var(--ticker-height) + env(safe-area-inset-bottom, 0px));
+}
+
+#site header {
+  position: relative;
+  z-index: 4;
+  background: transparent;
+}
+
+#site .about {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  transition: color 250ms ease;
+}
+#site .about span:first-child,
+#site .about span:last-child { color: #747778; }
+#site .about:hover { color: #687477; }
+
+#site .tile.current,
+#site .mini button.current {
+  background-color: #c5dbe7;
+  animation: currentWeekPulse 3.2s ease-in-out infinite;
+}
+@keyframes currentWeekPulse {
+  0%, 100% { background-color: #c5dbe7; }
+  50% { background-color: #adcbdc; }
+}
+/* A photo can cover the tile's background, so pulse a soft blue tint instead. */
+#site .tile.current.has-image { animation: none; }
+#site .tile.current.has-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #adcbdc;
+  animation: currentImagePulse 3.2s ease-in-out infinite;
+}
+@keyframes currentImagePulse {
+  0%, 100% { opacity: .03; }
+  50% { opacity: .24; }
+}
+
+#site .read {
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--ticker-height) + env(safe-area-inset-bottom, 0px));
+  right: 0;
+  width: var(--drawer-width);
+  background: var(--gray);
+  padding: 116px 28px 32px;
+  font-size: 14px;
+  line-height: 1.65;
+  z-index: 3;
+  transform: translateX(100%);
+  visibility: hidden;
+  overflow: auto;
+  transition: transform 620ms cubic-bezier(.22,.75,.18,1),
+              visibility 620ms;
+}
+#site .read p { margin: 0 0 18px; }
+#site .read p:last-child { margin: 0; }
+#site.read-open .read {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+#site .shell {
+  transition: margin-right 620ms cubic-bezier(.22,.75,.18,1);
+}
+#site .detail {
+  transition: width 620ms cubic-bezier(.22,.75,.18,1),
+              margin-right 620ms cubic-bezier(.22,.75,.18,1);
+}
+
+@media (min-width: 651px) {
+  #site.read-open .shell { margin-right: var(--drawer-width); }
+  #site.read-open .shell nav { gap: 12px; }
+  #site.read-open .detail {
+    width: calc(100% - var(--drawer-width));
+    margin-right: var(--drawer-width);
+  }
+}
+
+#site .ticker {
+  height: calc(var(--ticker-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 650px) {
+  #site { --ticker-height: 52px; }
+  #site .read {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    max-height: 0;
+    width: 100%;
+    padding: 0 20px;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: transform 500ms cubic-bezier(.22,.75,.18,1),
+                max-height 500ms cubic-bezier(.22,.75,.18,1),
+                padding 500ms,
+                visibility 500ms;
+  }
+  #site.read-open .read { max-height: 280px; padding: 22px 20px; }
+  #site.read-open header { background: var(--gray); }
+  #site .tile.tiny { font-size: 0; padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #site .tile.current,
+  #site .mini button.current,
+  #site .tile.current.has-image::after,
+  #site .track { animation: none; }
+  #site .tile.current.has-image::after { opacity: .12; }
+  #site .shell,
+  #site .detail,
+  #site .read,
+  #site .about { transition: none; }
 }

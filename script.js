@@ -1,17 +1,41 @@
 (()=>{
-      const root=document.getElementById('site'), board=root.querySelector('.board'), labels=root.querySelector('.labels'), shell=root.querySelector('.shell'), detail=root.querySelector('.detail'), read=root.querySelector('.read');
+      const root=document.getElementById('site'), board=root.querySelector('.board'), labels=root.querySelector('.labels'), shell=root.querySelector('.shell'), detail=root.querySelector('.detail'), read=root.querySelector('.read'), about=root.querySelector('.about');
       const months='january february march april may june july august september october november december'.split(' '), counts=[4,4,5,4,5,4,4,5,4,4,5,4], weeks=Array.from({length:52},(_,i)=>i+1);
       const date=new Date(), year=2027, start=new Date(year,0,4);
       const utc=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));utc.setUTCDate(utc.getUTCDate()+4-(utc.getUTCDay()||7));const wk=Math.ceil((((utc-new Date(Date.UTC(utc.getUTCFullYear(),0,1)))/86400000)+1)/7);
       const days=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(year,0,4))/86400000);
       const current=days<0?0:Math.min(52,Math.floor(days/7)+1);
+      const activeWeek=days>=0&&days<52*7?current:0;
       const stamp=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toLowerCase();
       const track=root.querySelector('.track');for(let j=0;j<2;j++){const row=document.createElement('div');for(let i=0;i<6;i++){for(const s of ['week '+wk,stamp]){const t=document.createElement('span');t.textContent=s;row.append(t)}}track.append(row)}
       let mode='grid', ordering='ordered', order=weeks.slice(), running=new Map(), initialized=false, generation=0;
+      // The same shuffle ranking is used in every view, but grouped views
+      // only assign weeks to slots within their own month or season.
+      const monthGroups=[];let offset=0;
+      counts.forEach(count=>{monthGroups.push(weeks.slice(offset,offset+count));offset+=count});
+      const seasonGroups=[[1,2,3,4,5,6,7,8,49,50,51,52],weeks.slice(8,22),weeks.slice(22,35),weeks.slice(35,48)];
+      function displayOrder(){
+        if(ordering==='ordered'||mode==='grid')return order;
+        const groups=mode==='season'?seasonGroups:monthGroups;
+        const result=weeks.slice();
+        groups.forEach(group=>{
+          const members=new Set(group);
+          const shuffled=order.filter(n=>members.has(n));
+          group.forEach((slotWeek,i)=>{result[slotWeek-1]=shuffled[i]});
+        });
+        return result;
+      }
       const tiles=new Map();
-      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile '+(n<=current?' past':'');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Week '+n);b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
+      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
       function arrange(){
-        const w=board.clientWidth,g=5, colsGrid=w<580?4:13, gridWidth=w<580?w:w*.60, s=Math.min(82,Math.floor((gridWidth-(colsGrid-1)*g)/colsGrid)), pitch=s+g, pos=[], names=[];let height=0;
+        const w=board.clientWidth,g=5;
+        // Determine the mobile breakpoint from the full page, not the
+        // narrower board while the read-me panel is open.
+        const shellStyle=getComputedStyle(shell);
+        const fullWidth=root.clientWidth-parseFloat(shellStyle.paddingLeft)-parseFloat(shellStyle.paddingRight);
+        const colsGrid=fullWidth<580?4:13;
+        const gridWidth=colsGrid===4?w:Math.min(w,Math.min(fullWidth,1550)*.60);
+        const s=Math.min(82,Math.max(1,Math.floor((gridWidth-(colsGrid-1)*g)/colsGrid))),pitch=s+g,pos=[],names=[];let height=0;
         const at=(x,y,size=s)=>pos.push({x,y,size});
         const label=(text,x,y)=>names.push({text,x,y});
         if(mode==='grid'){const x=(w-(colsGrid*pitch-g))/2;for(let i=0;i<52;i++)at(x+i%colsGrid*pitch,Math.floor(i/colsGrid)*pitch);height=Math.ceil(52/colsGrid)*pitch-g}
@@ -21,7 +45,7 @@
         }
         if(mode==='season'){
           const cols=w>=550?4:2, gap=cols===4?24:18, ss=Math.min(s,Math.floor((w-(cols-1)*gap-cols*3*g)/(cols*4))), p=ss+g, group=4*p-g, x=(w-(cols*group+(cols-1)*gap))/2;
-          const groups=[[1,2,3,4,5,6,7,8,49,50,51,52],weeks.slice(8,22),weeks.slice(22,35),weeks.slice(35,48)];
+          const groups=seasonGroups;
           const seasonSlots=new Map();groups.forEach((items,i)=>{const gx=x+(i%cols)*(group+gap), gy=Math.floor(i/cols)*(4*p+40);label(['winter','spring','summer','fall'][i],gx,gy);items.forEach((n,j)=>seasonSlots.set(n,{x:gx+j%4*p,y:gy+21+Math.floor(j/4)*p,size:ss}))});
           weeks.forEach(n=>pos.push(seasonSlots.get(n)));height=Math.ceil(4/cols)*(4*p+40)-14
         }
@@ -37,7 +61,7 @@
         const motion=animate&&initialized&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
         board.style.height=(motion?Math.max(oldHeight,layout.height):layout.height)+'px';
         labels.replaceChildren();layout.names.forEach(l=>{const e=document.createElement('div');e.className='group-label';e.textContent=l.text;e.style.left=l.x+'px';e.style.top=l.y+'px';labels.append(e)});if(motion)labels.animate([{opacity:0},{opacity:1}],{duration:210,fill:'none',easing:'ease-out'});
-        order.forEach((n,i)=>{const b=tiles.get(n),p=layout.pos[i],o=old.get(n);if(!p)return;
+        displayOrder().forEach((n,i)=>{const b=tiles.get(n),p=layout.pos[i],o=old.get(n);if(!p)return;
           b.style.width=b.style.height=p.size+'px';b.classList.toggle('tiny',mode==='timeline');b.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
           if(motion&&Math.hypot(p.x-o.x,p.y-o.y)>1){
             const distance=Math.hypot(p.x-o.x,p.y-o.y), delay=(i%13)*9+Math.floor(i/13)*12, duration=680+Math.min(160,distance*.24);
@@ -54,9 +78,18 @@
       }
       root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.view){mode=b.dataset.view;draw()}});
       root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ordering=b.dataset.order;order=weeks.slice();if(ordering==='shuffle'){for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}draw()});
-      function showGrid(){if(document.body.dataset.page==='week'){location.href='index.html';return}detail.hidden=true;read.hidden=true;shell.hidden=false;draw(false)}
-      function showDetail(n){shell.hidden=true;read.hidden=true;detail.hidden=false;const from=new Date(start);from.setDate(from.getDate()+(n-1)*7);const to=new Date(from);to.setDate(to.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});detail.innerHTML='<div><div class="main-img"></div><div class="small-imgs"><div></div><div></div></div></div><div><p>Week '+n+'<br><em>[Project title]</em><br>'+f(from)+' – '+f(to)+', 2027</p><p>This week’s project will live here.</p><p>Made with<br><em>[Materials, tools or place]</em></p>where this sits in the year<div class="mini"></div><nav><button class="prev ">← week '+Math.max(1,n-1)+'</button><button class="all ">all weeks</button><button class="next ">week '+Math.min(52,n+1)+' →</button></nav></div>';const mini=detail.querySelector('.mini');weeks.forEach(k=>{const b=document.createElement('button');b.className=''+(k===n?' active':'');b.setAttribute('aria-label','Week '+k);if(k<=current)b.classList.add('past');b.onclick=()=>location.href='week.html?week='+k;mini.append(b)});detail.querySelector('.prev').onclick=()=>{if(n>1)location.href='week.html?week='+(n-1)};detail.querySelector('.next').onclick=()=>{if(n<52)location.href='week.html?week='+(n+1)};detail.querySelector('.all').onclick=showGrid;detail.querySelector('.prev').disabled=n===1;detail.querySelector('.next').disabled=n===52;document.title='52slow — week '+n;applyProject(n)}
-      root.querySelector('.logo').onclick=showGrid;root.querySelector('.about').onclick=()=>{shell.hidden=true;detail.hidden=true;read.hidden=false};root.querySelector('.back').onclick=showGrid;
+      function setRead(open){
+        root.classList.toggle('read-open',open);
+        about.setAttribute('aria-expanded',String(open));
+        about.querySelector('.read-label').textContent=open?'close':'read me';
+        read.setAttribute('aria-hidden',String(!open));
+        read.inert=!open;
+      }
+      function showGrid(){if(document.body.dataset.page==='week'){location.href='index.html';return}detail.hidden=true;setRead(false);shell.hidden=false;draw(false)}
+      function showDetail(n){shell.hidden=true;setRead(false);detail.hidden=false;const from=new Date(start);from.setDate(from.getDate()+(n-1)*7);const to=new Date(from);to.setDate(to.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});detail.innerHTML='<div><div class="main-img"></div><div class="small-imgs"><div></div><div></div></div></div><div><p>Week '+n+'<br><em>[Project title]</em><br>'+f(from)+' – '+f(to)+', 2027</p><p>This week’s project will live here.</p><p>Made with<br><em>[Materials, tools or place]</em></p>where this sits in the year<div class="mini"></div><nav><button class="prev ">← week '+Math.max(1,n-1)+'</button><button class="all ">all weeks</button><button class="next ">week '+Math.min(52,n+1)+' →</button></nav></div>';const mini=detail.querySelector('.mini');weeks.forEach(k=>{const b=document.createElement('button');b.className=''+(k===n?' active':'');b.setAttribute('aria-label','Week '+k);if(k===activeWeek){b.classList.add('current');b.setAttribute('aria-current','date');b.setAttribute('aria-label','Week '+k+', current week')}else if(k<=current)b.classList.add('past');b.onclick=()=>location.href='week.html?week='+k;mini.append(b)});detail.querySelector('.prev').onclick=()=>{if(n>1)location.href='week.html?week='+(n-1)};detail.querySelector('.next').onclick=()=>{if(n<52)location.href='week.html?week='+(n+1)};detail.querySelector('.all').onclick=showGrid;detail.querySelector('.prev').disabled=n===1;detail.querySelector('.next').disabled=n===52;document.title='52slow — week '+n;applyProject(n)}
+      root.querySelector('.logo').onclick=showGrid;
+      about.onclick=()=>setRead(about.getAttribute('aria-expanded')!=='true');
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'&&about.getAttribute('aria-expanded')==='true'){setRead(false);about.focus()}});
       // Add one entry to projects.json for each finished project.
       let projects={};
       function applyProject(n){
