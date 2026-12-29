@@ -54,13 +54,21 @@
         }
         return {pos,names,height:Math.max(height,220)};
       }
+      let renderedLabelKey=null;
       function draw(animate=true){
         if(shell.hidden)return;
         const id=++generation, layout=arrange(), oldHeight=board.offsetHeight, bounds=board.getBoundingClientRect();
         const old=new Map();tiles.forEach((b,n)=>{const r=b.getBoundingClientRect();old.set(n,{x:r.left-bounds.left,y:r.top-bounds.top});});running.forEach(a=>a.cancel());running.clear();
         const motion=animate&&initialized&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
         board.style.height=(motion?Math.max(oldHeight,layout.height):layout.height)+'px';
-        labels.replaceChildren();layout.names.forEach(l=>{const e=document.createElement('div');e.className='group-label';e.textContent=l.text;e.style.left=l.x+'px';e.style.top=l.y+'px';labels.append(e)});if(motion)labels.animate([{opacity:0},{opacity:1}],{duration:210,fill:'none',easing:'ease-out'});
+        // Keep the same label nodes in place for shuffle and in-order changes.
+        const labelKey=JSON.stringify(layout.names);
+        if(labelKey!==renderedLabelKey){
+          labels.getAnimations().forEach(a=>a.cancel());
+          labels.replaceChildren();layout.names.forEach(l=>{const e=document.createElement('div');e.className='group-label';e.textContent=l.text;e.style.left=l.x+'px';e.style.top=l.y+'px';labels.append(e)});
+          if(motion)labels.animate([{opacity:0},{opacity:1}],{duration:210,fill:'none',easing:'ease-out'});
+          renderedLabelKey=labelKey;
+        }
         displayOrder().forEach((n,i)=>{const b=tiles.get(n),p=layout.pos[i],o=old.get(n);if(!p)return;
           b.style.width=b.style.height=p.size+'px';b.classList.toggle('tiny',mode==='timeline');b.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
           if(motion&&Math.hypot(p.x-o.x,p.y-o.y)>1){
