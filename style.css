@@ -229,3 +229,12 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 
 /* Keep the ticker above mobile browser chrome even during toolbar transitions. */
 @media(max-width:650px){#site{padding-bottom:calc(var(--ticker-height) + env(safe-area-inset-bottom,0px) + var(--ticker-viewport-offset,0px))}#site .ticker{bottom:var(--ticker-viewport-offset,0px)}}
+
+/* The timeline is a numbered chronological record rather than a month grouping. */
+#site nav button:disabled{opacity:.42;cursor:default}
+#site .board.timeline .tile.tiny .tile-face{font-size:var(--timeline-number-size,10px);--tile-padding:0px}
+#site .board.timeline .tile-number{left:50%;bottom:50%;transform:translate(-50%,50%);font-variant-numeric:tabular-nums}
+#site .board.timeline .tile.past:not(.has-project) .tile-face{background-color:var(--gray)}
+#site .board.timeline .tile.has-project:not(.current) .tile-face{background-color:var(--blue)}
+#site .board.timeline .tile.has-image .tile-number{color:white;text-shadow:0 1px 3px #000,0 0 3px #000}
+#site .board.timeline .group-label{color:#717476;font-size:12px}
