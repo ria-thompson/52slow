@@ -24,7 +24,7 @@
       counts.forEach(count=>{monthGroups.push(weeks.slice(offset,offset+count));offset+=count});
       const seasonGroups=[[1,2,3,4,5,6,7,8,49,50,51,52],weeks.slice(8,22),weeks.slice(22,35),weeks.slice(35,48)];
       function displayOrder(){
-        if(mode==='timeline')return weeks;
+        if(mode==='timeline')return order;
         if(ordering==='ordered'||mode==='grid')return order;
         const groups=mode==='season'?seasonGroups:monthGroups;
         const result=weeks.slice();
@@ -100,10 +100,10 @@
         if(motion)setTimeout(()=>{if(id===generation)board.style.height=layout.height+'px'},1050);
         initialized=true;
         root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));
-        root.querySelectorAll('[data-order]').forEach(b=>{b.disabled=mode==='timeline'&&b.dataset.order==='shuffle';b.setAttribute('aria-pressed',String(b.dataset.order===(mode==='timeline'?'ordered':ordering)))});
+        root.querySelectorAll('[data-order]').forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed',String(b.dataset.order===ordering))});
       }
       root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.view){mode=b.dataset.view;draw()}});
-      root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{if(mode==='timeline')return;ordering=b.dataset.order;order=weeks.slice();if(ordering==='shuffle'){for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}draw()});
+      root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ordering=b.dataset.order;order=weeks.slice();if(ordering==='shuffle'){for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}draw()});
       function setRead(open){
         root.classList.toggle('read-open',open);
         about.setAttribute('aria-expanded',String(open));
