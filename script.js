@@ -26,7 +26,7 @@
         return result;
       }
       const tiles=new Map();
-      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');b.textContent=String(n).padStart(2,'0');b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
+      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');const face=document.createElement('span');face.className='tile-face';const number=document.createElement('span');number.className='tile-number';number.textContent=String(n).padStart(2,'0');face.append(number);b.append(face);b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
       function arrange(){
         const w=board.clientWidth,g=5;
         // Determine the mobile breakpoint from the full page, not the
@@ -105,7 +105,7 @@
       const selectedWeek=Math.max(1,Math.min(52,parseInt(new URLSearchParams(location.search).get('week'),10)||1));
       if(document.body.dataset.page==='week')showDetail(selectedWeek);else draw(false);
       fetch('projects.json').then(r=>{if(!r.ok)throw Error('Projects not available');return r.json()}).then(data=>{
-        projects=data;tiles.forEach((tile,n)=>{const project=projects[String(n)];if(project?.image){tile.style.backgroundImage='url('+JSON.stringify(project.image)+')';tile.classList.add('has-image')}});
+        projects=data;tiles.forEach((tile,n)=>{const project=projects[String(n)];if(project?.image){tile.querySelector('.tile-face').style.backgroundImage='url('+JSON.stringify(project.image)+')';tile.classList.add('has-image')}});
         if(document.body.dataset.page==='week')applyProject(selectedWeek);
       }).catch(()=>{ /* Empty archive still works when opened directly. */ });
       let width=board.clientWidth;new ResizeObserver(()=>{if(!shell.hidden&&board.clientWidth!==width){width=board.clientWidth;draw(false)}}).observe(board);
