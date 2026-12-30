@@ -37,6 +37,24 @@
       }
       const tiles=new Map();
       weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');const face=document.createElement('span');face.className='tile-face';const number=document.createElement('span');number.className='tile-number';number.textContent=String(n).padStart(2,'0');face.append(number);b.append(face);b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');b.addEventListener('click',()=>location.href='week.html?week='+n);board.append(b);tiles.set(n,b)});
+      // Nudge the entire visual tile (including its number), while keeping its hit target stable.
+      let timelineHover=null,timelineFocus=null;
+      const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
+      function nudgeTimeline(){
+        const active=mode==='timeline'?(timelineHover||timelineFocus):null;
+        const shift=active?Math.min(8,active.offsetWidth*.17+2):0;
+        tiles.forEach(b=>{
+          const sameRow=active&&b.dataset.timelineRow===active.dataset.timelineRow;
+          const dx=sameRow?Math.sign(Number(b.dataset.timelineColumn)-Number(active.dataset.timelineColumn))*shift:0;
+          b.style.setProperty('--timeline-nudge',dx+'px');
+        });
+      }
+      tiles.forEach(b=>{
+        b.addEventListener('pointerenter',e=>{if(mode==='timeline'&&finePointer.matches&&e.pointerType!=='touch'){timelineHover=b;nudgeTimeline()}});
+        b.addEventListener('pointerleave',()=>{if(timelineHover===b){timelineHover=null;nudgeTimeline()}});
+        b.addEventListener('focus',()=>{if(b.matches(':focus-visible')){timelineFocus=b;nudgeTimeline()}});
+        b.addEventListener('blur',()=>{if(timelineFocus===b){timelineFocus=null;nudgeTimeline()}});
+      });
       function arrange(){
         const w=board.clientWidth,g=5;
         // Determine the mobile breakpoint from the full page, not the
@@ -61,8 +79,8 @@
         }
         if(mode==='timeline'){
           // A chronological strip, folded into equal rows on narrower screens.
-          const tg=3,cols=w>=52*14+51*tg?52:w>=26*14+25*tg?26:13;
-          const ts=Math.min(28,Math.max(1,(w-(cols-1)*tg)/cols)),p=ts+tg;
+          const tg=3,gutter=8,available=Math.max(1,w-gutter*2),cols=available>=52*14+51*tg?52:available>=26*14+25*tg?26:13;
+          const ts=Math.min(28,Math.max(1,(available-(cols-1)*tg)/cols)),p=ts+tg;
           const span=cols*p-tg,x=(w-span)/2,rowHeight=ts+8,rows=52/cols;
           label('start',x,0);
           label('end',x+span,rows===1?0:23+(rows-1)*rowHeight+ts+8,'right');
@@ -88,6 +106,7 @@
           renderedLabelKey=labelKey;
         }
         displayOrder().forEach((n,i)=>{const b=tiles.get(n),p=layout.pos[i],o=old.get(n);if(!p)return;
+          b.dataset.timelineRow=mode==='timeline'?String(p.y):'';b.dataset.timelineColumn=mode==='timeline'?String(p.x):'';
           b.style.width=b.style.height=p.size+'px';b.classList.toggle('tiny',mode==='timeline');b.style.setProperty('--timeline-number-size',Math.min(12,Math.max(8,p.size*.47))+'px');b.style.transform='translate3d('+p.x+'px,'+p.y+'px,0)';
           if(motion&&Math.hypot(p.x-o.x,p.y-o.y)>1){
             const distance=Math.hypot(p.x-o.x,p.y-o.y), delay=(i%13)*9+Math.floor(i/13)*12, duration=680+Math.min(160,distance*.24);
@@ -97,6 +116,7 @@
             running.set(n,a);a.onfinish=()=>{a.cancel();if(running.get(n)===a)running.delete(n)};
           }
         });
+        nudgeTimeline();
         if(motion)setTimeout(()=>{if(id===generation)board.style.height=layout.height+'px'},1050);
         initialized=true;
         root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===mode)));

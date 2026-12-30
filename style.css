@@ -239,13 +239,12 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 #site .board.timeline .tile.has-image .tile-number{color:white;text-shadow:0 1px 3px #000,0 0 3px #000}
 #site .board.timeline .group-label{color:#717476;font-size:12px}
 
-/* Only the face expands; the week number retains its own font size. A white
-   halo provides clearance without changing the timeline's position. */
-#site .board.timeline .tile .tile-face{transition:inset 260ms cubic-bezier(.22,.75,.25,1),border-radius 250ms ease,box-shadow 260ms ease;transform-origin:center}
+/* Circle expands without scaling its number; neighboring visual tiles make room. */
+#site .board.timeline .tile .tile-face{transition:inset 260ms cubic-bezier(.22,.75,.25,1),border-radius 250ms ease,transform 260ms cubic-bezier(.22,.75,.25,1);transform:translateX(var(--timeline-nudge,0px));transform-origin:center}
 @media (hover:hover) and (pointer:fine){
  #site .board.timeline .tile:hover{z-index:5}
- #site .board.timeline .tile:hover .tile-face{inset:-17%;border-radius:50%;box-shadow:0 0 0 3px var(--bg)}
+ #site .board.timeline .tile:hover .tile-face{inset:-17%;border-radius:50%}
 }
 #site .board.timeline .tile:focus-visible{z-index:5}
-#site .board.timeline .tile:focus-visible .tile-face{inset:-17%;border-radius:50%;box-shadow:0 0 0 3px var(--bg)}
+#site .board.timeline .tile:focus-visible .tile-face{inset:-17%;border-radius:50%}
 @media(prefers-reduced-motion:reduce){#site .board.timeline .tile .tile-face{transition:none}}
