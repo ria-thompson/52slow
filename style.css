@@ -325,3 +325,6 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
   }
   #site.read-takeover .ticker{visibility:hidden}
 }
+
+#site .logo picture{display:block}
+@media(max-width:650px){#site .logo::after{display:none}}
