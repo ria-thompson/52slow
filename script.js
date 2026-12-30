@@ -63,7 +63,7 @@
         return result;
       }
       const tiles=new Map();
-      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');const face=document.createElement('span');face.className='tile-face';const number=document.createElement('span');number.className='tile-number';number.textContent=String(n).padStart(2,'0');face.append(number);b.append(face);b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');setWeekAvailability(b,n);b.addEventListener('click',()=>openWeek(n));board.append(b);tiles.set(n,b)});
+      weeks.forEach(n=>{const b=document.createElement('button');b.className='tile'+(n===activeWeek?' current':n<=current?' past':'');b.style.setProperty('--intro-delay',(200+(n-1)*6)+'ms');const face=document.createElement('span');face.className='tile-face';const number=document.createElement('span');number.className='tile-number';number.textContent=String(n).padStart(2,'0');face.append(number);b.append(face);b.setAttribute('aria-label','Week '+n+(n===activeWeek?', current week':''));if(n===activeWeek)b.setAttribute('aria-current','date');setWeekAvailability(b,n);b.addEventListener('click',()=>openWeek(n));board.append(b);tiles.set(n,b)});
       // Nudge the entire visual tile (including its number), while keeping its hit target stable.
       let timelineHover=null,timelineFocus=null;
       const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
@@ -159,16 +159,16 @@
         mobileLocked=active;
         if(active){
           readingScroll=window.scrollY;
-          document.body.style.setProperty('--read-page-y',-readingScroll+'px');
+          
           document.documentElement.classList.add('read-scroll-locked');
           root.classList.add('read-takeover');
           shell.inert=true;detail.inert=true;root.querySelector('.ticker').inert=true;
         }else{
           root.classList.remove('read-takeover');
           document.documentElement.classList.remove('read-scroll-locked');
-          document.body.style.removeProperty('--read-page-y');
+          
           shell.inert=false;detail.inert=false;root.querySelector('.ticker').inert=false;
-          window.scrollTo({top:readingScroll,behavior:'instant'});
+          if(Math.abs(window.scrollY-readingScroll)>1)window.scrollTo({top:readingScroll,behavior:'instant'});
         }
       }
       function setRead(open){
@@ -185,7 +185,7 @@
         read.inert=!open;
         if(!open&&mobileLocked){
           if(readReduced.matches)setMobileTakeover(false);
-          else readCloseTimer=setTimeout(()=>setMobileTakeover(false),430);
+          else readCloseTimer=setTimeout(()=>setMobileTakeover(false),300);
         }
       }
       readMobile.addEventListener('change',()=>{
@@ -223,6 +223,7 @@
       }
       const selectedWeek=Math.max(1,Math.min(52,parseInt(new URLSearchParams(location.search).get('week'),10)||1));
       if(document.body.dataset.page==='week'){if(!canOpenWeek(selectedWeek)){location.replace('index.html');return}showDetail(selectedWeek)}else draw(false);
+      if(document.documentElement.classList.contains('first-entrance'))setTimeout(()=>document.documentElement.classList.remove('first-entrance'),850);
       fetch('projects.json').then(r=>{if(!r.ok)throw Error('Projects not available');return r.json()}).then(data=>{
         projects=data;tiles.forEach((tile,n)=>{const project=projects[String(n)];tile.classList.toggle('has-project',!!project&&Object.keys(project).length>0);if(project?.image){tile.querySelector('.tile-face').style.backgroundImage='url('+JSON.stringify(project.image)+')';tile.classList.add('has-image')}});
         if(document.body.dataset.page==='week')applyProject(selectedWeek);

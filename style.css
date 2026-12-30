@@ -336,3 +336,21 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 #site .track[data-ready="true"]{animation:slowticker var(--ticker-duration,44s) linear infinite;will-change:transform}
 @keyframes slowticker{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 @media(prefers-reduced-motion:reduce){#site .track[data-ready="true"]{animation:none;will-change:auto}}
+
+/* First visit: keep the wordmark and ticker still, then reveal the journal. */
+@media(prefers-reduced-motion:no-preference){
+  html.first-entrance #site .shell nav,html.first-entrance #site .about{animation:journal-appear 250ms ease-out 100ms both}
+  html.first-entrance #site .board .tile{animation:journal-appear 280ms ease-out var(--intro-delay,200ms) both}
+}
+@keyframes journal-appear{from{opacity:0}to{opacity:1}}
+
+/* Mobile reading surface dissolves over the unchanged page. */
+@media(max-width:650px){
+  html.read-scroll-locked,html.read-scroll-locked body{overflow:hidden;overscroll-behavior:none}
+  html.read-scroll-locked body{position:static;top:auto;left:auto;right:auto;width:auto}
+  #site .read{clip-path:none;transform:none;transition:opacity 280ms ease,visibility 280ms}
+  #site.read-open .read{clip-path:none;transform:none}
+  #site.read-takeover header{transition:background 280ms ease}
+  #site.read-takeover:not(.read-open) header{background:var(--bg)}
+  #site.read-takeover .ticker{visibility:visible}
+}
