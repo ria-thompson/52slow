@@ -298,3 +298,5 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 /* Upcoming weeks still morph on hover, but do not advertise navigation. */
 #site button.tile[aria-disabled="true"],#site .mini button[aria-disabled="true"]{cursor:default}
 #site .detail nav button:disabled{cursor:default;opacity:.45}
+
+#site .read-content figure.read-quote-closing{margin:24px auto 0}
