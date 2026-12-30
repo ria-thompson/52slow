@@ -248,3 +248,30 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 #site .board.timeline .tile:focus-visible{z-index:5}
 #site .board.timeline .tile:focus-visible .tile-face{inset:-17%;border-radius:50%}
 @media(prefers-reduced-motion:reduce){#site .board.timeline .tile .tile-face{transition:none}}
+
+/* The reading surface unfolds directly behind its fixed-position trigger. */
+#site{--drawer-width:clamp(280px,42%,460px);overflow:clip}
+#site .about{min-width:76px;justify-content:flex-end;text-align:right;white-space:nowrap}
+#site .read{transform:none;clip-path:inset(0 0 0 100%);transition:clip-path 620ms cubic-bezier(.22,.75,.18,1),visibility 620ms;background:var(--gray);padding:0}
+#site.read-open .read{transform:none;clip-path:inset(0)}
+#site .read-content{padding:116px 28px 32px;overflow-wrap:break-word}
+#site .read-content img{display:block;width:100%;height:auto;margin:16px 0 8px}
+@media(max-width:650px){
+  #site header{transition:background 350ms ease}
+  #site.read-open header,#site.read-closing header{position:sticky;top:0;z-index:4}
+  #site.read-closing header{background:var(--bg)}
+  #site .read{position:relative;top:auto;bottom:auto;right:auto;width:100%;max-height:none;display:grid;grid-template-rows:0fr;clip-path:none;transform:none;opacity:0;padding:0;overflow:hidden;transition:grid-template-rows 650ms cubic-bezier(.22,.75,.18,1),opacity 350ms,visibility 650ms}
+  #site.read-open .read{grid-template-rows:1fr;max-height:none;opacity:1;padding:0;clip-path:none}
+  #site .read-clip{min-height:0;overflow:hidden}
+  #site .read-content{padding:22px 20px 30px}
+}
+/* A moving reflection is masked to the engraved wordmark, never the paper. */
+#site .logo{position:relative}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  @supports (mask-image:url("logo.svg")) or (-webkit-mask-image:url("logo.svg")){
+    #site .logo::after{content:"";position:absolute;inset:0;pointer-events:none;mask-image:url("logo.svg?v=2");-webkit-mask-image:url("logo.svg?v=2");mask-size:100% 100%;-webkit-mask-size:100% 100%;mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.4) 48%,rgba(255,255,255,.74) 52%,transparent 70%);background-size:250% 100%;background-position:100% 50%;mix-blend-mode:soft-light;opacity:0}
+    #site .logo:hover::after,#site .logo:focus-visible::after{animation:steel-sweep 1000ms cubic-bezier(.22,.61,.36,1) both}
+  }
+}
+@keyframes steel-sweep{0%{background-position:100% 50%;opacity:0}15%{opacity:.8}80%{opacity:.8}100%{background-position:0% 50%;opacity:0}}
+@media(prefers-reduced-motion:reduce){#site .read,#site header{transition:none!important}}
