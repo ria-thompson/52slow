@@ -131,24 +131,47 @@
       }
       root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(mode!==b.dataset.view){mode=b.dataset.view;draw()}});
       root.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ordering=b.dataset.order;order=weeks.slice();if(ordering==='shuffle'){for(let i=51;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}}draw()});
-      let readingScroll=0,readCloseTimer=0;
+      let readingScroll=0,readCloseTimer=0,mobileLocked=false;
+      const readMobile=matchMedia('(max-width:650px)');
+      const readReduced=matchMedia('(prefers-reduced-motion: reduce)');
+      function setMobileTakeover(active){
+        if(active===mobileLocked)return;
+        mobileLocked=active;
+        if(active){
+          readingScroll=window.scrollY;
+          document.body.style.setProperty('--read-page-y',-readingScroll+'px');
+          document.documentElement.classList.add('read-scroll-locked');
+          root.classList.add('read-takeover');
+          shell.inert=true;detail.inert=true;root.querySelector('.ticker').inert=true;
+        }else{
+          root.classList.remove('read-takeover');
+          document.documentElement.classList.remove('read-scroll-locked');
+          document.body.style.removeProperty('--read-page-y');
+          shell.inert=false;detail.inert=false;root.querySelector('.ticker').inert=false;
+          window.scrollTo({top:readingScroll,behavior:'instant'});
+        }
+      }
       function setRead(open){
-        const wasOpen=root.classList.contains('read-open'),mobile=matchMedia('(max-width:650px)').matches;
-        clearTimeout(readCloseTimer);root.classList.remove('read-closing');
-        if(open&&!wasOpen)readingScroll=window.scrollY;
-        if(!open&&wasOpen&&mobile)root.classList.add('read-closing');
+        const wasOpen=root.classList.contains('read-open');
+        clearTimeout(readCloseTimer);
+        if(open&&readMobile.matches){
+          setMobileTakeover(true);
+          if(!wasOpen)read.scrollTop=0;
+        }
         root.classList.toggle('read-open',open);
         about.setAttribute('aria-expanded',String(open));
         about.querySelector('.read-label').textContent=open?'close':'read me';
         read.setAttribute('aria-hidden',String(!open));
         read.inert=!open;
-        if(open&&mobile)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-        if(!open&&wasOpen&&mobile){
-          const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-          window.scrollTo({top:readingScroll,behavior:reduced?'instant':'smooth'});
-          readCloseTimer=setTimeout(()=>root.classList.remove('read-closing'),reduced?0:650);
+        if(!open&&mobileLocked){
+          if(readReduced.matches)setMobileTakeover(false);
+          else readCloseTimer=setTimeout(()=>setMobileTakeover(false),430);
         }
       }
+      readMobile.addEventListener('change',()=>{
+        clearTimeout(readCloseTimer);
+        setMobileTakeover(readMobile.matches&&root.classList.contains('read-open'));
+      });
       function showGrid(){if(document.body.dataset.page==='week'){location.href='index.html';return}detail.hidden=true;setRead(false);shell.hidden=false;draw(false)}
       function showDetail(n){shell.hidden=true;setRead(false);detail.hidden=false;const from=new Date(start);from.setDate(from.getDate()+(n-1)*7);const to=new Date(from);to.setDate(to.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});const dateRange=from.getFullYear()===to.getFullYear()?f(from)+' – '+f(to)+', '+to.getFullYear():f(from)+', '+from.getFullYear()+' – '+f(to)+', '+to.getFullYear();detail.innerHTML='<div><div class="main-img"></div><div class="small-imgs"><div></div><div></div></div></div><div><p>Week '+n+'<br><em>[Project title]</em><br>'+dateRange+'</p><p>This week’s project will live here.</p><p>Made with<br><em>[Materials, tools or place]</em></p>where this sits in the year<div class="mini"></div><nav><button class="prev ">← week '+Math.max(1,n-1)+'</button><button class="all ">all weeks</button><button class="next ">week '+Math.min(52,n+1)+' →</button></nav></div>';const mini=detail.querySelector('.mini');weeks.forEach(k=>{const b=document.createElement('button');b.className=''+(k===n?' active':'');b.setAttribute('aria-label','Week '+k);if(k===activeWeek){b.classList.add('current');b.setAttribute('aria-current','date');b.setAttribute('aria-label','Week '+k+', current week')}else if(k<=current)b.classList.add('past');setWeekAvailability(b,k);b.onclick=()=>openWeek(k);mini.append(b)});detail.querySelector('.prev').onclick=()=>{if(n>1)openWeek(n-1)};detail.querySelector('.next').onclick=()=>{if(n<52)openWeek(n+1)};detail.querySelector('.all').onclick=showGrid;detail.querySelector('.prev').disabled=n===1;detail.querySelector('.next').disabled=n===52||!canOpenWeek(n+1);document.title='52slow — week '+n;applyProject(n)}
       const logoButton=root.querySelector('.logo');
