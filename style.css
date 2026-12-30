@@ -275,3 +275,13 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 }
 
 @media(prefers-reduced-motion:reduce){#site .read,#site header{transition:none!important}}
+
+/* Read me journal */
+#site .read-content p{margin:0 0 24px}
+#site .read-content p.read-list-label{margin-bottom:8px}
+#site .read-content ul{margin:0 0 24px;padding-left:18px}
+#site .read-content li{margin:4px 0;padding-left:2px}
+#site .read-content figure{margin:0 0 24px}
+#site .read-content figure img{display:block;width:100%;height:auto;margin:0}
+#site .read-content a{color:inherit;text-underline-offset:3px}
+#site .read-content ul:last-child{margin-bottom:0}
