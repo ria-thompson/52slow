@@ -289,6 +289,5 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
 /* Wider quote image and quiet editorial emphasis. */
 #site .read-content strong{font-weight:600}
 #site .read-content figure.read-quote{margin-inline:-20px}
-#site .read-content .read-quote a{display:block;cursor:zoom-in}
 @media(min-width:1000px){#site{--drawer-width:clamp(420px,42%,540px)}}
 @media(max-width:650px){#site .read-content figure.read-quote{margin-inline:-14px}}
