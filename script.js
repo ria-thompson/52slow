@@ -144,7 +144,19 @@
       }
       function showGrid(){if(document.body.dataset.page==='week'){location.href='index.html';return}detail.hidden=true;setRead(false);shell.hidden=false;draw(false)}
       function showDetail(n){shell.hidden=true;setRead(false);detail.hidden=false;const from=new Date(start);from.setDate(from.getDate()+(n-1)*7);const to=new Date(from);to.setDate(to.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});const dateRange=from.getFullYear()===to.getFullYear()?f(from)+' – '+f(to)+', '+to.getFullYear():f(from)+', '+from.getFullYear()+' – '+f(to)+', '+to.getFullYear();detail.innerHTML='<div><div class="main-img"></div><div class="small-imgs"><div></div><div></div></div></div><div><p>Week '+n+'<br><em>[Project title]</em><br>'+dateRange+'</p><p>This week’s project will live here.</p><p>Made with<br><em>[Materials, tools or place]</em></p>where this sits in the year<div class="mini"></div><nav><button class="prev ">← week '+Math.max(1,n-1)+'</button><button class="all ">all weeks</button><button class="next ">week '+Math.min(52,n+1)+' →</button></nav></div>';const mini=detail.querySelector('.mini');weeks.forEach(k=>{const b=document.createElement('button');b.className=''+(k===n?' active':'');b.setAttribute('aria-label','Week '+k);if(k===activeWeek){b.classList.add('current');b.setAttribute('aria-current','date');b.setAttribute('aria-label','Week '+k+', current week')}else if(k<=current)b.classList.add('past');b.onclick=()=>location.href='week.html?week='+k;mini.append(b)});detail.querySelector('.prev').onclick=()=>{if(n>1)location.href='week.html?week='+(n-1)};detail.querySelector('.next').onclick=()=>{if(n<52)location.href='week.html?week='+(n+1)};detail.querySelector('.all').onclick=showGrid;detail.querySelector('.prev').disabled=n===1;detail.querySelector('.next').disabled=n===52;document.title='52slow — week '+n;applyProject(n)}
-      root.querySelector('.logo').onclick=showGrid;
+      const logoButton=root.querySelector('.logo');
+      logoButton.onclick=showGrid;
+      function moveMetalLight(e){
+        if(e.pointerType==='touch'||!matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches)return;
+        const r=logoButton.getBoundingClientRect();
+        if(!r.width||!r.height)return;
+        const pct=(v,origin,size)=>Math.max(0,Math.min(100,(v-origin)/size*100))+'%';
+        logoButton.style.setProperty('--metal-x',pct(e.clientX,r.left,r.width));
+        logoButton.style.setProperty('--metal-y',pct(e.clientY,r.top,r.height));
+      }
+      logoButton.addEventListener('pointerenter',moveMetalLight);
+      logoButton.addEventListener('pointermove',moveMetalLight,{passive:true});
+      logoButton.addEventListener('pointerleave',()=>{logoButton.style.removeProperty('--metal-x');logoButton.style.removeProperty('--metal-y')});
       about.onclick=()=>setRead(about.getAttribute('aria-expanded')!=='true');
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&about.getAttribute('aria-expanded')==='true'){setRead(false);about.focus()}});
       // Add one entry to projects.json for each finished project.
