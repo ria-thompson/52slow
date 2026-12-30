@@ -14,13 +14,33 @@
         button.tabIndex=unlocked?0:-1;
       }
       function openWeek(n){if(canOpenWeek(n))location.href='week.html?week='+n}
+      const ticker=root.querySelector('.ticker');
+      let tickerLabel='',tickerStamp='';
+      function tickerPair(row){
+        for(const value of [tickerLabel,tickerStamp]){
+          const t=document.createElement('span');t.textContent=value;row.append(t);
+        }
+      }
+      function renderTicker(){
+        if(!tickerLabel||!tickerStamp)return;
+        const row=document.createElement('div');
+        for(let i=0;i<6;i++)tickerPair(row);
+        track.replaceChildren(row);
+        const required=ticker.clientWidth+96;
+        for(let i=6;i<64&&row.getBoundingClientRect().width<required;i++)tickerPair(row);
+        const length=row.getBoundingClientRect().width;
+        track.append(row.cloneNode(true));
+        track.style.setProperty('--ticker-duration',Math.max(10,length/52)+'s');
+        track.dataset.ready='true';
+        ticker.setAttribute('aria-label',tickerLabel+' — '+tickerStamp);
+      }
       function updateClock(){
         const date=new Date(),stamp=date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toLowerCase();
         if(stamp===lastDay)return false;
         lastDay=stamp;const today=dateState(date);current=today.current;activeWeek=today.activeWeek;
-        const label=today.days<0?'starts january 4, 2027':activeWeek?'week '+activeWeek:'52 weeks complete';
-        track.replaceChildren();
-        for(let j=0;j<2;j++){const row=document.createElement('div');for(let i=0;i<6;i++){for(const value of [label,stamp]){const t=document.createElement('span');t.textContent=value;row.append(t)}}track.append(row)}
+        tickerLabel=today.days<0?'starts january 4, 2027':activeWeek?'week '+activeWeek:'52 weeks complete';
+        tickerStamp=stamp;
+        renderTicker();
         return true;
       }
       updateClock();
@@ -219,14 +239,32 @@
         detail.querySelectorAll('.mini button').forEach((b,i)=>update(b,i+1));
         const next=detail.querySelector('.next');if(next)next.disabled=selectedWeek===52||!canOpenWeek(selectedWeek+1);
       }
-      setInterval(refreshDate,30000);
-      window.addEventListener('pageshow',refreshDate);
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDate()});
       const viewport=window.visualViewport;
+      const tickerReduced=matchMedia('(prefers-reduced-motion: reduce)');
       function fitTicker(){
         const offset=viewport&&Math.abs(viewport.scale-1)<.01?Math.max(0,document.documentElement.clientHeight-viewport.height-viewport.offsetTop):0;
-        root.style.setProperty('--ticker-viewport-offset',offset+'px');
+        root.style.setProperty('--ticker-viewport-offset',Math.round(offset)+'px');
+        if(!track.firstElementChild||track.children.length!==2||track.firstElementChild.getBoundingClientRect().width<ticker.clientWidth+64)renderTicker();
       }
-      viewport?.addEventListener('resize',fitTicker);viewport?.addEventListener('scroll',fitTicker);window.addEventListener('resize',fitTicker);fitTicker();
+      function wakeTicker(){
+        refreshDate();fitTicker();
+        if(!tickerReduced.matches&&!document.hidden){
+          for(const animation of (track.getAnimations?.()||[])){
+            if(animation.playState==='paused'||animation.playState==='idle')animation.play();
+          }
+        }
+      }
+      let tickerFrame=0;
+      function scheduleTickerFit(){
+        if(!tickerFrame)tickerFrame=requestAnimationFrame(()=>{tickerFrame=0;fitTicker()});
+      }
+      setInterval(wakeTicker,30000);
+      window.addEventListener('pageshow',wakeTicker);
+      window.addEventListener('focus',wakeTicker);
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeTicker()});
+      viewport?.addEventListener('resize',scheduleTickerFit);viewport?.addEventListener('scroll',scheduleTickerFit);
+      window.addEventListener('resize',scheduleTickerFit);
+      document.fonts?.ready.then(scheduleTickerFit);
+      fitTicker();
       let width=board.clientWidth;new ResizeObserver(()=>{if(!shell.hidden&&board.clientWidth!==width){width=board.clientWidth;draw(false)}}).observe(board);
     })();
