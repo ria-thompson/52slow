@@ -30,7 +30,7 @@
         for(let i=6;i<64&&row.getBoundingClientRect().width<required;i++)tickerPair(row);
         const length=row.getBoundingClientRect().width;
         track.append(row.cloneNode(true));
-        track.style.setProperty('--ticker-duration',Math.max(10,length/52)+'s');
+        track.style.setProperty('--ticker-duration',Math.max(64,length/28)+'s');
         track.dataset.ready='true';
         ticker.setAttribute('aria-label',tickerLabel+' — '+tickerStamp);
       }
