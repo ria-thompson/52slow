@@ -354,3 +354,9 @@ html,body{margin:0;min-height:100%;background:#fdfdfd}
   #site.read-takeover:not(.read-open) header{background:var(--bg)}
   #site.read-takeover .ticker{visibility:visible}
 }
+
+/* The read-me label is a text control, not a native highlighted tap target. */
+#site .about,#site .about .read-label{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#site .about:active{background:transparent}
+#site .about:focus:not(:focus-visible){outline:none}
+@media(hover:none),(pointer:coarse){#site .about:hover:not(:focus-visible){color:#6b6b6b}}
