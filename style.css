@@ -213,7 +213,6 @@ html, body {
 #site .board.timeline .tile.past:not(.has-project) .tile-face { background-color: var(--tile-gray); }
 #site .board.timeline .tile.has-project:not(.current) .tile-face { background-color: var(--blue); }
 #site .board.timeline .tile.has-image .tile-number { color: white; text-shadow: 0 1px 3px #000,0 0 3px #000; }
-#site .board.timeline .group-label { color: #717476; font-size: 12px; }
 #site .board.timeline .tile .tile-face {
   transition: inset 260ms cubic-bezier(.22,.75,.25,1), border-radius 250ms ease, transform 260ms cubic-bezier(.22,.75,.25,1);
   transform: translateX(var(--timeline-nudge,0px));
