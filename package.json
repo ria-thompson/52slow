@@ -1,0 +1,9 @@
+{
+  "name": "52slow",
+  "private": true,
+  "scripts": {
+    "test": "node scripts/sync-week.cjs --check && node --test test-*.cjs",
+    "sync": "node scripts/sync-week.cjs",
+    "start": "python3 -m http.server 8000"
+  }
+}

@@ -6,14 +6,25 @@
   <meta name="description" content="52 slow projects, one week at a time.">
   <title>52slow</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script>try{if(!sessionStorage.getItem('52slow-intro-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('first-entrance');sessionStorage.setItem('52slow-intro-seen','1')}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=29">
-  <script src="script.js?v=18" defer></script>
+  <script>
+    try {
+      const isWeek = location.pathname.endsWith('/week.html');
+      if (!isWeek && !sessionStorage.getItem('52slow-intro-seen') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('first-entrance');
+      }
+      sessionStorage.setItem('52slow-intro-seen', '1');
+    } catch (error) { /* The site still works without session storage. */ }
+  </script>
+  <link rel="stylesheet" href="style.css?v=31">
+  <script src="ticker.js?v=1" defer></script>
+  <script src="calendar.js?v=1" defer></script>
+  <script src="script.js?v=20" defer></script>
 </head>
 <body data-page="home">
 <div id="site">
 
-  <header><button class="logo" aria-label="52slow, all weeks"><picture><source media="(max-width:650px)" srcset="logo-mobile.svg?v=1"><img src="logo.svg?v=2" alt="52slow"></picture></button><button class="about" type="button" aria-expanded="false" aria-controls="read-panel"><span class="read-label">read me</span></button></header>
+  <header><button type="button" class="logo" aria-label="52slow, all weeks"><picture><source media="(max-width:650px)" srcset="logo-mobile.svg?v=2"><img src="logo.svg?v=2" alt="52slow"></picture></button><button class="about" type="button" aria-expanded="false" aria-controls="read-panel"><span class="read-label">read me</span></button></header>
   <aside class="read" id="read-panel" aria-hidden="true" inert><div class="read-clip"><div class="read-content"><p class="read-list-label"><strong>what is 52slow?</strong></p>
 <p>i'm making one thing a week for a year, mostly offline, and documenting it here. some weeks might just be a photo of something i made, others might include a bit about what i tried and what i learned.</p>
 <p>the name is a nod to 75 hard lol, though the intention is almost the opposite.</p>
@@ -45,7 +56,7 @@
 <figure class="read-quote read-quote-closing read-final-image"><img src="since-when-readme.webp" width="259" height="194" alt="A person speaking, captioned: since when has it become not cool to try."></figure></div></div></aside>
   <div class="shell">
     <nav aria-label="Arrange weeks">
-      <button class="" data-view="grid" aria-pressed="true">grid</button><button class="" data-view="month" aria-pressed="false">by month</button><button class="" data-view="season" aria-pressed="false">by season</button><button class="" data-view="timeline" aria-pressed="false">timeline</button><i aria-hidden="true"></i><button class="" data-order="shuffle" aria-pressed="false">shuffle</button><button class="" data-order="ordered" aria-pressed="true">in order</button>
+      <button type="button" data-view="grid" aria-pressed="true">grid</button><button type="button" data-view="month" aria-pressed="false">by month</button><button type="button" data-view="season" aria-pressed="false">by season</button><button type="button" data-view="timeline" aria-pressed="false">timeline</button><i aria-hidden="true"></i><button type="button" data-order="shuffle" aria-pressed="false">shuffle</button><button type="button" data-order="ordered" aria-pressed="true">in order</button>
     </nav>
     <div class="board" aria-label="52 weeks"><div class="labels" aria-hidden="true"></div></div>
   </div>
