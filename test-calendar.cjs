@@ -1,19 +1,30 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {WEEKS, MONTH_GROUPS, SEASON_GROUPS, dateState, canOpenWeek, weekDateRange, shuffledWeeks, displayOrder, arrange} = require('./calendar');
+const {WEEKS, MONTH_GROUPS, SEASON_GROUPS, dateState, canOpenWeek, canVisitProjectWeek, weekDateRange, tickerDateRange, shuffledWeeks, displayOrder, arrange} = require('./calendar');
 
-test('the journal unlocks one week at a time, from January 4 through week 52', () => {
+test('the journal unlocks one week at a time, from January 1 through week 52', () => {
   const date = (month, day) => new Date(2027, month - 1, day);
-  assert.deepEqual(dateState(date(1,3)), {current:0, activeWeek:0, days:-1});
-  assert.deepEqual(dateState(date(1,4)), {current:1, activeWeek:1, days:0});
-  assert.equal(canOpenWeek(2, date(1,10)), false);
-  assert.equal(canOpenWeek(2, date(1,11)), true);
+  assert.deepEqual(dateState(new Date(2026,11,31)), {current:0, activeWeek:0, days:-1});
+  assert.deepEqual(dateState(date(1,1)), {current:1, activeWeek:1, days:0});
+  assert.equal(canOpenWeek(2, date(1,7)), false);
+  assert.equal(canOpenWeek(2, date(1,8)), true);
   assert.equal(canOpenWeek(1.5, date(1,11)), false);
-  assert.equal(dateState(date(12,27)).activeWeek, 52);
-  assert.equal(dateState(new Date(2028,0,3)).activeWeek, 0);
+  assert.equal(dateState(date(12,24)).activeWeek, 52);
+  assert.equal(dateState(date(12,31)).activeWeek, 0);
   assert.equal(canOpenWeek(53, new Date(2028,0,3)), false);
-  assert.equal(weekDateRange(1), 'Jan 4 – Jan 10, 2027');
-  assert.equal(weekDateRange(52), 'Dec 27, 2027 – Jan 2, 2028');
+  assert.equal(weekDateRange(1), 'Jan 1 – Jan 7, 2027');
+  assert.equal(weekDateRange(52), 'Dec 24 – Dec 30, 2027');
+  assert.equal(tickerDateRange(1), 'january 1–7, 2027');
+  assert.equal(tickerDateRange(5), 'january 29–february 4, 2027');
+});
+
+test('current week stays closed until its project is added', () => {
+  const jan1 = new Date(2027,0,1), jan8 = new Date(2027,0,8);
+  assert.equal(canVisitProjectWeek(1, {}, jan1), false);
+  assert.equal(canVisitProjectWeek(1, {1:{}}, jan1), false);
+  assert.equal(canVisitProjectWeek(1, {1:{title:'my first project'}}, jan1), true);
+  assert.equal(canVisitProjectWeek(2, {2:{title:'future'}}, jan1), false);
+  assert.equal(canVisitProjectWeek(1, {}, jan8), true);
 });
 
 test('month and season groups contain all weeks once; shuffle never leaks across groups', () => {

@@ -1,6 +1,6 @@
 # 52slow
 
-A personal journal documenting one creative endeavor a week for 52 weeks, beginning January 4, 2027. The archive can be viewed as a grid, by month, by season, or as a timeline.
+A personal journal documenting one creative endeavor a week for 52 weeks, beginning January 1, 2027. The archive can be viewed as a grid, by month, by season, or as a timeline.
 
 ## Run locally
 
@@ -39,7 +39,7 @@ Add an entry under its week number in `projects.json`. Images can be local paths
 }
 ```
 
-Weeks become available on their local calendar start date; future weeks still respond to the archive's shape interactions but cannot navigate. The archive remains usable if the project data has no entries.
+The current week animates between grey and blue until a project is added; future weeks still respond to the archive's shape interactions but cannot navigate. The archive remains usable if the project data has no entries.
 
 ## Editing and checking changes
 

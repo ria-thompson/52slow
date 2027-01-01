@@ -1,18 +1,19 @@
 /* Calendar and layout are pure: no browser or DOM dependencies. */
 (function (global) {
   const YEAR = 2027;
-  const START_DAY = 4;
+  const START_DAY = 1;
   const WEEK_COUNT = 52;
   const WEEKS = Array.from({length: WEEK_COUNT}, (_, i) => i + 1);
   const MONTHS = 'january february march april may june july august september october november december'.split(' ');
-  const MONTH_COUNTS = [4,4,5,4,5,4,4,5,4,4,5,4];
-  const MONTH_GROUPS = [];
-  let offset = 0;
-  for (const count of MONTH_COUNTS) {
-    MONTH_GROUPS.push(WEEKS.slice(offset, offset + count));
-    offset += count;
-  }
-  const SEASON_GROUPS = [[1,2,3,4,5,6,7,8,49,50,51,52], WEEKS.slice(8,22), WEEKS.slice(22,35), WEEKS.slice(35,48)];
+  const monthForWeek = n => new Date(Date.UTC(YEAR, 0, START_DAY + (n - 1) * 7)).getUTCMonth();
+  const MONTH_GROUPS = MONTHS.map((_, m) => WEEKS.filter(n => monthForWeek(n) === m));
+  const MONTH_COUNTS = MONTH_GROUPS.map(group => group.length);
+  const SEASON_GROUPS = [
+    WEEKS.filter(n => [0,1,11].includes(monthForWeek(n))),
+    WEEKS.filter(n => [2,3,4].includes(monthForWeek(n))),
+    WEEKS.filter(n => [5,6,7].includes(monthForWeek(n))),
+    WEEKS.filter(n => [8,9,10].includes(monthForWeek(n)))
+  ];
 
   // Local calendar dates converted to UTC avoid a one-hour DST error.
   function dateState(date) {
@@ -28,6 +29,13 @@
     return Number.isInteger(n) && n >= 1 && n <= dateState(date).current;
   }
 
+  function canVisitProjectWeek(n, projects = {}, date = new Date()) {
+    if (!canOpenWeek(n, date)) return false;
+    if (n !== dateState(date).activeWeek) return true;
+    const project = projects[String(n)];
+    return !!project && Object.keys(project).length > 0;
+  }
+
   function weekDateRange(n) {
     const from = new Date(YEAR, 0, START_DAY + (n - 1) * 7);
     const to = new Date(YEAR, 0, START_DAY + (n - 1) * 7 + 6);
@@ -35,6 +43,16 @@
     return from.getFullYear() === to.getFullYear()
       ? format(from) + ' – ' + format(to) + ', ' + to.getFullYear()
       : format(from) + ', ' + from.getFullYear() + ' – ' + format(to) + ', ' + to.getFullYear();
+  }
+
+  // The footer describes the project week itself, rather than today's date.
+  function tickerDateRange(n) {
+    const from = new Date(YEAR, 0, START_DAY + (n - 1) * 7);
+    const to = new Date(YEAR, 0, START_DAY + (n - 1) * 7 + 6);
+    const month = date => MONTHS[date.getMonth()];
+    const sameYear = from.getFullYear() === to.getFullYear();
+    if (!sameYear) return month(from) + ' ' + from.getDate() + ', ' + from.getFullYear() + ' – ' + month(to) + ' ' + to.getDate() + ', ' + to.getFullYear();
+    return month(from) + ' ' + from.getDate() + '–' + (from.getMonth() === to.getMonth() ? '' : month(to) + ' ') + to.getDate() + ', ' + to.getFullYear();
   }
 
   function shuffledWeeks(random = Math.random) {
@@ -105,7 +123,7 @@
     return {pos, names, height: Math.max(height, 220)};
   }
 
-  const api = {YEAR, WEEKS, MONTH_GROUPS, SEASON_GROUPS, dateState, canOpenWeek, weekDateRange, shuffledWeeks, displayOrder, arrange};
+  const api = {YEAR, WEEKS, MONTH_GROUPS, SEASON_GROUPS, dateState, canOpenWeek, canVisitProjectWeek, weekDateRange, tickerDateRange, shuffledWeeks, displayOrder, arrange};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.SlowCalendar = api;
 })(typeof window !== 'undefined' ? window : globalThis);

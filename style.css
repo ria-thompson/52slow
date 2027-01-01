@@ -185,12 +185,12 @@ html, body {
 
 /* Current week */
 #site .tile.current .tile-face, #site .mini button.current {
-  background-color: #c5dbe7;
-  animation: currentWeekPulse 3.2s ease-in-out infinite;
+  background-color: var(--blue);
+  animation: currentWeekPulse 2.4s ease-in-out infinite;
 }
 @keyframes currentWeekPulse {
-  0%, 100% { background-color: #c5dbe7; }
-  50% { background-color: #adcbdc; }
+  0%, 100% { background-color: var(--tile-gray); }
+  50% { background-color: #a9c9dd; }
 }
 /* A photo can cover the background, so pulse a soft blue tint instead. */
 #site .tile.current.has-image .tile-face { animation: none; }
